@@ -6,6 +6,7 @@ CODE_SNIPPET_PATHS = [
     "src/code/adc_init",
     "src/code/packet_parsing",
     "src/code/timer",
+    "src/code/motor_stall",
     "src/code/stack",
     "src/code/stack/stack_ex",
 ]

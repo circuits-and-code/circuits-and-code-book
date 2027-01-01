@@ -2,14 +2,14 @@
 
 \begin{document}
 \section{Suppose a Brushed DC motor is connected to a load - how would you detect a stalled-rotor condition?}
-Discuss what sensor(s) could be used to detect a stalled-rotor condition, and provide a C code snippet that implements the algorithm with the proposed sensor. Assume a header similar to the one in listing \ref{code:motor-stall-header} is provided. 
+Discuss what sensor(s) could be used to detect a stalled-rotor condition, and provide a C code snippet that implements the algorithm with the proposed sensor. Assume a header similar to the one in Snippet \ref{code:motor-stall-header} is provided. 
 
 \lstinputlisting[caption={Motor Stall Detection Sample Header}, label={code:motor-stall-header}]{code/motor_stall/motor_stall_header.h}
 
 \spoilerline
 
 \subsection{Defining a Stalled-Rotor Condition}
-A stalled-rotor condiition occurs when the motor's rotor can no longer rotate, typically due to an excessive load or mechanical obstruction. If a motor is left in this condition, it may result in overheating (and damage to the motor windings), increased power consumption, and depending on the system, cause damage to other systems or people. Accordingly, implementing stall detection is a classic requirement for active control systems that use motors.
+A stalled-rotor condition occurs when the motor's rotor can no longer rotate, typically due to an excessive load or mechanical obstruction. If a motor is left in this condition, it may result in overheating (and damage to the motor windings), increased power consumption, and depending on the system, cause damage to other systems or people. Accordingly, implementing stall detection is a classic requirement for active control systems that use motors.
 
 \subsubsection{DC Motor Model}
 When analyzing how to detect a stalled-rotor condition, it is useful to understand the first-principles electrical model of a DC motor, shown in Figure \ref{fig:dc-motor-model}.
@@ -51,8 +51,48 @@ As we've defined a stalled-rotor condition to be one where the motor's rotor is 
     \label{fig:dc-motor-stall}
 \end{figure}
 
-\newnoindentpara As a result, we can detect a stalled-rotor condition either by monitoring the motor's current draw (as a high current draw indicates a stall) or by monitoring the motor's angular velocity (as a zero angular velocity indicates a stall). 
+\newnoindentpara As a result, we can detect a stalled-rotor condition either by monitoring the motor's current draw (as a high current draw indicates a stall) or by monitoring the motor's angular velocity (as a zero angular velocity indicates a stall).
 
+\newnoindentpara Regardless of the sensor chosen, there are two cases that a detection algorithm must not mistake for a stall:
+\begin{itemize}
+    \item \textbf{Motor is off}: A motor that isn't being driven has zero angular velocity, but isn't stalled. Accordingly, the algorithm should only look for a stall when a voltage is commanded.
+    \item \textbf{Motor is starting}: A motor starting from rest has $\omega = 0$, and therefore has no back-EMF and draws a high \textit{inrush current}. This is electrically identical to a stall, with the only difference being that it goes away as the motor accelerates. Accordingly, the stall condition should be present for a minimum amount of time before a stall is reported, which is known as \textit{debouncing}. The debounce time must be longer than the motor's start-up time under its heaviest expected load, but shorter than the time it takes for a stall to cause damage.
+\end{itemize}
 
+\subsection{Method 1: Current Sensor}
+A current sensor can be used to measure the current flowing through the motor windings, which is then compared against the theoretical stall current of $I = \frac{V_{in}}{R}$. Note that the stall current depends on the commanded voltage, meaning a fixed current threshold could miss a stall when the motor is driven at a low voltage. Snippet \ref{code:motor-stall-current} instead calculates the threshold from the commanded voltage. The threshold is set to a fraction of the theoretical stall current (80\% in this example) to account for sources of error, such as sensor inaccuracy and variation in the winding resistance.\footnote{The resistance of the motor's copper windings increases with temperature (by approximately 0.39\% per \textdegree C), meaning that a hot motor draws less current when stalled than a cold one.}
+
+\lstinputlisting[caption={Motor Stall Detection with a Current Sensor}, label={code:motor-stall-current}]{code/motor_stall/motor_stall_current.c}
+
+\subsection{Method 2: Encoder}
+An encoder measures the position of the motor shaft, from which the angular velocity $\omega$ can be calculated. This is the most direct method, as a stall is defined by $\omega = 0$. The implementation is shown in Snippet \ref{code:motor-stall-encoder}, and is nearly identical to the current sensor implementation with the exception of the stall condition. Note that the speed is compared against a small threshold as opposed to exactly zero, as the speed calculated from an encoder may be noisy.
+
+\lstinputlisting[caption={Motor Stall Detection with an Encoder}, label={code:motor-stall-encoder}]{code/motor_stall/motor_stall_encoder.c}
+
+\subsection{Comparison of Methods}
+The trade-offs of each method are summarized in Table \ref{tab:motor-stall-comparison}. In systems where a stall is a safety concern, both methods can be combined such that the failure of a single sensor doesn't result in a missed stall.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.15\textwidth}|p{0.36\textwidth}|p{0.36\textwidth}|}
+        \hline
+        \textbf{Method} & \textbf{Advantages} & \textbf{Disadvantages} \\
+        \hline
+        Current Sensor & No mechanical changes to the motor are required, and the sensor can also be used for overcurrent protection and torque control. & Requires knowledge of the motor's resistance, which varies with temperature. A heavily loaded motor can appear to be stalled. \\
+        \hline
+        Encoder & Directly measures rotation and doesn't depend on the motor's electrical parameters. & Added cost, wiring, and mechanical integration. A failed encoder can appear to be a stall. \\
+        \hline
+    \end{tabular}
+    \caption{Comparison of Stalled-Rotor Detection Methods}
+    \label{tab:motor-stall-comparison}
+\end{table}
+
+\subsection{Follow-ups}
+\begin{itemize}
+    \item \textbf{Stall Response}: What should the system do once a stall is detected? Should the motor be allowed to restart automatically?
+    \item \textbf{Threshold Selection}: How would you select and validate the stall threshold and debounce time for a given motor?
+    \item \textbf{Temperature}: How does the motor's temperature affect stall detection with a current sensor, and how could the algorithm compensate for it?
+    \item \textbf{Sensor Failure}: How would you differentiate between a stalled motor and a failed encoder?
+\end{itemize}
 
 \end{document}
