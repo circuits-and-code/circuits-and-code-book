@@ -18,6 +18,7 @@ bool bitbang_spi_transceive(float clk_freq_hz, uint8_t const *const tx_data,
 
     for (uint32_t byte = 0; byte < len_bytes; byte++) {
       const uint8_t tx_byte = tx_data[byte];
+      rx_data[byte] = 0; // clear any existing data, as bits are ORed in below
       for (uint32_t bit = 0; bit < NUM_BITS_IN_BYTE; bit++) {
         // falling edge - write MOSI output here
         HAL_GPIO_write(PIN_NUM_SCLK, false);

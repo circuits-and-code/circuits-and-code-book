@@ -2,7 +2,7 @@
 #include <stdbool.h>
 
 void adc_init(void) {
-  // Set the prescaler to 3
+  // Set the prescaler to 7 (8 MHz / (7 + 1) = 1 MHz)
   const uint8_t PRESCALER_1MHZ_ADC_CLK = 7;
   *ADC_CONFIG_REG = PRESCALER_1MHZ_ADC_CLK;
 
