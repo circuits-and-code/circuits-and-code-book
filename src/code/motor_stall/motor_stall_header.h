@@ -1,3 +1,5 @@
+#include <stdbool.h>
+
 typedef struct {
     float commanded_bus_voltage_V; // Commanded motor bus voltage in Volts
     // float proposed_sensor_UNIT; 

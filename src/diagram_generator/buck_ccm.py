@@ -46,7 +46,7 @@ def plotter() :
     ax[0].set_ylabel("Voltage (volts)")
     ax[0].legend()
 
-    ax[1].plot(t, i_l, label="Load Current (I_l)")
+    ax[1].plot(t, i_l, label="Inductor Current (I_l)")
     ax[1].axhline(y=IOUT_AVG, color='r', linestyle='--', label=f"Average Load Current (I_out_avg)")
     ax[1].set_ylim(0, iout_max*1.1) 
     ax[1].set_xlabel("Time (seconds)")

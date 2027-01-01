@@ -22,7 +22,7 @@ def plot_sine_and_derivative_comparison(NUM_POINTS=20):
 
     # Compute backward Euler derivative
     dy_discrete = np.diff(y_discrete) / dt  # Discretized derivative approximation
-    t_derivative = t_discrete[:-1]  # Time points for the derivative (one less)
+    t_derivative = t_discrete[1:]  # Backward difference applies at the current point
 
     # Create subplots
     fig, axes = plt.subplots(2, 1, figsize=(10, 6))

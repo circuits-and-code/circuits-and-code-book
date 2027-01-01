@@ -4,5 +4,5 @@ typedef struct {
   float kd; // Derivative gain constant
 
   float integral;   // Stored integral value
-  float prev_error; // Stored last input value
+  float prev_error; // Stored last error value
 } pid_t;
