@@ -28,11 +28,12 @@ void motor_stall_detect_period_run_1ms(
     // With no back-EMF, Ohm's Law gives the stall current (I = V / R)
     const float stall_current_A = voltage_V / MOTOR_RESISTANCE_OHM;
 
-    const bool stall_condition =
-        (voltage_V >= MIN_COMMANDED_VOLTAGE_V) &&
+    const bool is_motor_commanded = (voltage_V >= MIN_COMMANDED_VOLTAGE_V);
+    const bool is_current_high =
         (current_A >= (STALL_CURRENT_RATIO * stall_current_A));
+    const bool stall_condition = is_motor_commanded && is_current_high;
 
-    if (!stall_condition) {
+    if (stall_condition == false) {
       motor->stall_time_ms = 0U;
     } else if (motor->stall_time_ms < STALL_DEBOUNCE_MS) {
       motor->stall_time_ms++; // Function is called every 1 ms
